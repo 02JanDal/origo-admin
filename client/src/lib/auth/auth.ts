@@ -79,7 +79,8 @@ export async function verifyAndDecodeIdpToken(token: string): Promise<jwt.JwtPay
 
     const payload = jwt.verify(token, signingKey.getPublicKey(), {
       algorithms,
-      audience: process.env.PROTECTED_IDP_CLIENT_ID,
+      // Entra may return two variants of the audience claim: the client ID itself, and a URI form of it. Accept either.
+      audience: process.env.PROTECTED_IDP_CLIENT_ID ? [process.env.PROTECTED_IDP_CLIENT_ID as string, `api://${process.env.PROTECTED_IDP_CLIENT_ID}`] : undefined,
       issuer,
     });
     return typeof payload === "string" ? null : payload;
